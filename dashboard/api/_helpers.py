@@ -91,7 +91,7 @@ _UUID_RE = re.compile(
 
 def is_valid_uuid(val):
     """Return True if val looks like a UUID4 hex string."""
-    return bool(val and _UUID_RE.match(str(val)))
+    return bool(val and _UUID_RE.fullmatch(str(val)))
 
 
 def get_suppress_expiry(severity):

@@ -12,12 +12,15 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from dashboard.models import (
-    db, Suppression, Finding, CheckDefinition, Service, Team,
+    db, Suppression, Finding, CheckDefinition,
 )
 from dashboard.api._helpers import (
-    is_good_response, is_valid_uuid, get_suppress_expiry, safe_route,
-    SUPPRESS_SLA_DAYS,
+    is_valid_uuid, get_suppress_expiry, safe_route,
 )
+
+VALID_SUPPRESSION_TYPES = frozenset([
+    'false_positive', 'accepted_risk', 'compensating_control', 'temporary',
+])
 from dashboard.services.audit_helpers import log_audit
 
 logger = logging.getLogger(__name__)
@@ -200,15 +203,18 @@ def suppress_finding(finding_id):
     if not is_valid_uuid(finding_id):
         return jsonify({'error': 'Not found'}), 404
 
-    data = request.get_json() or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'error': 'JSON object required'}), 400
+
     reason = (data.get('reason') or '').strip()
     suppression_type = data.get('suppression_type', 'false_positive')
-    created_by = (data.get('created_by') or '').strip()
+    created_by = get_jwt_identity()
 
     if not reason:
         return jsonify({'error': 'Reason is required'}), 400
-    if not created_by:
-        return jsonify({'error': 'created_by is required'}), 400
+    if suppression_type not in VALID_SUPPRESSION_TYPES:
+        return jsonify({'error': f'Invalid suppression_type. Must be one of: {", ".join(sorted(VALID_SUPPRESSION_TYPES))}'}), 400
 
     finding = Finding.query.get(finding_id)
     if not finding:
@@ -230,6 +236,8 @@ def suppress_finding(finding_id):
     expires_at_str = data.get('expires_at')
     expires_at = None
     if expires_at_str:
+        if not isinstance(expires_at_str, str):
+            return jsonify({'error': 'expires_at must be an ISO date string'}), 400
         try:
             expires_at = datetime.fromisoformat(
                 expires_at_str.replace('Z', '+00:00')
@@ -238,6 +246,8 @@ def suppress_finding(finding_id):
                 expires_at = expires_at.replace(tzinfo=timezone.utc)
         except (ValueError, TypeError):
             return jsonify({'error': 'Invalid expires_at date'}), 400
+        if expires_at <= datetime.now(timezone.utc):
+            return jsonify({'error': 'expires_at must be in the future'}), 400
     else:
         severity = finding.severity or 'Medium'
         expires_at = datetime.now(timezone.utc) + get_suppress_expiry(severity)
@@ -300,12 +310,9 @@ def deactivate_suppression(suppression_id):
     if not is_valid_uuid(suppression_id):
         return jsonify({'error': 'Not found'}), 404
 
-    data = request.get_json() or {}
-    deactivated_by = (data.get('deactivated_by') or '').strip()
-    deactivation_reason = (data.get('deactivation_reason') or '').strip()
-
-    if not deactivated_by:
-        return jsonify({'error': 'deactivated_by is required'}), 400
+    data = request.get_json(silent=True) or {}
+    deactivated_by = get_jwt_identity()
+    deactivation_reason = (data.get('reason') or '').strip()
 
     suppression = Suppression.query.get(suppression_id)
     if not suppression:
@@ -357,10 +364,7 @@ def approve_suppression(suppression_id):
     if not is_valid_uuid(suppression_id):
         return jsonify({'error': 'Not found'}), 404
 
-    data = request.get_json() or {}
-    approved_by = (data.get('approved_by') or '').strip()
-    if not approved_by:
-        return jsonify({'error': 'approved_by is required'}), 400
+    approved_by = get_jwt_identity()
 
     suppression = Suppression.query.get(suppression_id)
     if not suppression:
@@ -371,6 +375,8 @@ def approve_suppression(suppression_id):
 
     if suppression.approved_by:
         return jsonify({'error': 'Suppression already approved'}), 409
+    if suppression.created_by == approved_by:
+        return jsonify({'error': 'Cannot approve your own suppression'}), 403
 
     suppression.approved_by = approved_by
     suppression.approved_at = datetime.now(timezone.utc)

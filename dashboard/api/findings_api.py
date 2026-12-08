@@ -63,16 +63,6 @@ def get_finding(finding_id):
     return jsonify(finding.to_dict())
 
 
-@bp.route('/findings/<finding_id>/suppress', methods=['POST'])
-@jwt_required()
-@safe_route
-def suppress_finding(finding_id):
-    """Redirect to the suppressions API for proper workflow."""
-    return jsonify({
-        'error': 'Use POST /api/findings/<id>/suppress on the suppressions blueprint',
-        'hint': 'The suppressions API creates a Suppression record with expiry and audit trail.',
-    }), 400
-
 
 @bp.route('/findings/<finding_id>/resolve', methods=['POST'])
 @jwt_required()
