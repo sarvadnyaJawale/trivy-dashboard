@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Sign In — Trivy Dashboard</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <script>
+    (function(){var t=localStorage.getItem('theme-preference');
+    if(t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme:dark)').matches))
+    document.documentElement.setAttribute('data-theme','dark')})();
+    </script>
+
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        .fas,.far,.fab,.fa {
+            font-family: "Font Awesome 6 Free","Font Awesome 6 Brands" !important;
+        }
+
+        :root {
+            --login-bg-start: #0369a1;
+            --login-bg-mid: #0ea5e9;
+            --login-bg-end: #38bdf8;
+            --login-card-bg: #ffffff;
+            --login-text: #1e293b;
+            --login-muted: #64748b;
+            --login-border: #e2e8f0;
+            --login-input-bg: #f8fafc;
+            --login-brand: #0ea5e9;
+        }
+        [data-theme="dark"] {
+            --login-bg-start: #0c4a6e;
+            --login-bg-mid: #075985;
+            --login-bg-end: #0369a1;
+            --login-card-bg: #1e293b;
+            --login-text: #e2e8f0;
+            --login-muted: #94a3b8;
+            --login-border: #334155;
+            --login-input-bg: #0f172a;
+            --login-brand: #38bdf8;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--login-bg-start) 0%, var(--login-bg-mid) 45%, var(--login-bg-end) 100%);
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.08;
+            pointer-events: none;
+        }
+        body::before {
+            width: 600px; height: 600px;
+            background: white;
+            top: -200px; right: -200px;
+        }
+        body::after {
+            width: 400px; height: 400px;
+            background: white;
+            bottom: -150px; left: -150px;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-card {
+            background: var(--login-card-bg);
+            border-radius: 20px;
+            box-shadow: 0 24px 64px rgba(3, 105, 161, 0.3),
+                        0 4px 16px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: var(--login-card-bg);
+            padding: 36px 32px 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--login-border);
+        }
+
+        .login-header .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, var(--login-bg-start), var(--login-bg-mid));
+            border-radius: 16px;
+            margin-bottom: 16px;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--login-text);
+            margin: 0 0 4px;
+        }
+        .login-header p {
+            font-size: 0.85rem;
+            color: var(--login-muted);
+            margin: 0;
+        }
+
+        .login-body {
+            padding: 28px 32px 36px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--login-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group .input-wrap {
+            position: relative;
+        }
+        .form-group .input-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--login-muted);
+            font-size: 0.9rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 2px solid var(--login-border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--login-text);
+            background: var(--login-input-bg);
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--login-brand);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+        .form-group input::placeholder {
+            color: var(--login-muted);
+            opacity: 0.6;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: var(--login-muted);
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        .password-toggle:hover { color: var(--login-brand); }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--login-bg-start), var(--login-bg-mid));
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.4);
+        }
+        .login-btn:active { transform: translateY(0); }
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        [data-theme="dark"] .alert-error {
+            background: rgba(220, 38, 38, 0.1);
+            color: #fca5a5;
+            border-color: rgba(220, 38, 38, 0.3);
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 16px 0 0;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .theme-toggle-login {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 10px;
+            width: 40px; height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+            z-index: 10;
+        }
+        .theme-toggle-login:hover { background: rgba(255,255,255,0.25); }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle-login" onclick="toggleThemeLogin()" title="Toggle theme">
+        <i class="fas fa-moon" id="login-theme-icon"></i>
+    </button>
+
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="brand-icon"><i class="fas fa-shield-virus"></i></div>
+                <h1>Trivy Dashboard</h1>
+                <p>Container Vulnerability Management</p>
+            </div>
+            <div class="login-body">
+                <div class="alert-error" id="login-error">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    <span id="login-error-msg">Invalid username or password</span>
+                </div>
+
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username" autofocus>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrap">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+                            <button type="button" class="password-toggle" onclick="togglePassword()">
+                                <i class="fas fa-eye" id="pw-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="login-btn" id="login-btn">
+                        <span id="login-btn-text">Sign In</span>
+                        <span id="login-btn-spinner" style="display:none;">
+                            <i class="fas fa-circle-notch fa-spin"></i> Signing in...
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="login-footer">
+            Trivy Dashboard — Open Source Container Vulnerability Management
+        </div>
+    </div>
+
+    <script>
+        // If already logged in, redirect
+        if (localStorage.getItem('access_token')) {
+            window.location.href = '/';
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            var errorEl = document.getElementById('login-error');
+            var btn = document.getElementById('login-btn');
+            var btnText = document.getElementById('login-btn-text');
+            var btnSpinner = document.getElementById('login-btn-spinner');
+
+            errorEl.style.display = 'none';
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnSpinner.style.display = 'inline';
+
+            try {
+                var resp = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value,
+                    }),
+                });
+
+                var data = await resp.json();
+
+                if (resp.ok && data.access_token) {
+                    localStorage.setItem('access_token', data.access_token);
+                    if (data.refresh_token) {
+                        localStorage.setItem('refresh_token', data.refresh_token);
+                    }
+                    if (data.user) {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                    }
+                    window.location.href = '/';
+                } else {
+                    document.getElementById('login-error-msg').textContent =
+                        data.error || data.msg || 'Invalid username or password';
+                    errorEl.style.display = 'block';
+                }
+            } catch (err) {
+                document.getElementById('login-error-msg').textContent =
+                    'Connection error. Please try again.';
+                errorEl.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                btnSpinner.style.display = 'none';
+            }
+        }
+
+        function togglePassword() {
+            var input = document.getElementById('password');
+            var icon = document.getElementById('pw-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        function toggleThemeLogin() {
+            var current = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem('theme-preference', next); } catch(e) {}
+            var icon = document.getElementById('login-theme-icon');
+            if (icon) icon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        (function() {
+            var t = document.documentElement.getAttribute('data-theme');
+            var icon = document.getElementById('login-theme-icon');
+            if (icon && t === 'dark') icon.className = 'fas fa-sun';
+        })();
+    </script>
+
+</body>
+</html>

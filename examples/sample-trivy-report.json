@@ -1,0 +1,195 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-12-08T10:30:00Z",
+  "ArtifactName": "registry.example.com/myapp:v1.2.3",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "OS": {
+      "Family": "alpine",
+      "Name": "3.18.4"
+    },
+    "ImageID": "sha256:a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+    "DiffIDs": [
+      "sha256:aabbccdd11223344aabbccdd11223344aabbccdd11223344aabbccdd11223344"
+    ],
+    "ImageConfig": {
+      "architecture": "amd64",
+      "os": "linux"
+    }
+  },
+  "Results": [
+    {
+      "Target": "registry.example.com/myapp:v1.2.3 (alpine 3.18.4)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-44487",
+          "PkgID": "nghttp2@1.55.1-r0",
+          "PkgName": "nghttp2-libs",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/nghttp2-libs@1.55.1-r0?arch=x86_64"
+          },
+          "InstalledVersion": "1.55.1-r0",
+          "FixedVersion": "1.57.0-r0",
+          "Status": "fixed",
+          "Layer": {
+            "DiffID": "sha256:aabbccdd11223344aabbccdd11223344aabbccdd11223344aabbccdd11223344"
+          },
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-44487",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Title": "HTTP/2 Rapid Reset Attack",
+          "Description": "The HTTP/2 protocol allows a denial of service because request cancellation can reset many streams quickly.",
+          "Severity": "HIGH",
+          "CweIDs": ["CWE-400"],
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-44487",
+            "https://www.cve.org/CVERecord?id=CVE-2023-44487"
+          ],
+          "PublishedDate": "2023-10-10T14:15:00Z",
+          "LastModifiedDate": "2024-01-02T18:15:00Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-0727",
+          "PkgID": "libssl3@3.1.3-r0",
+          "PkgName": "libssl3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libssl3@3.1.3-r0?arch=x86_64"
+          },
+          "InstalledVersion": "3.1.3-r0",
+          "FixedVersion": "3.1.4-r4",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-0727",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Title": "OpenSSL PKCS12 parsing crash",
+          "Description": "Processing a maliciously formatted PKCS12 file may lead OpenSSL to crash.",
+          "Severity": "MEDIUM",
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 5.5
+            }
+          },
+          "References": [
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-0727"
+          ],
+          "PublishedDate": "2024-01-26T09:15:00Z",
+          "LastModifiedDate": "2024-03-21T02:52:00Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-5678",
+          "PkgID": "libcrypto3@3.1.3-r0",
+          "PkgName": "libcrypto3",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/libcrypto3@3.1.3-r0?arch=x86_64"
+          },
+          "InstalledVersion": "3.1.3-r0",
+          "FixedVersion": "3.1.4-r1",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-5678",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Title": "OpenSSL excessive time in DH key generation",
+          "Description": "Generating excessively long X9.42 DH keys or checking excessively long X9.42 DH keys or parameters may be very slow.",
+          "Severity": "MEDIUM",
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-5678"
+          ],
+          "PublishedDate": "2023-11-06T16:15:00Z",
+          "LastModifiedDate": "2024-02-04T09:15:00Z"
+        }
+      ]
+    },
+    {
+      "Target": "usr/local/bin/app",
+      "Class": "lang-pkgs",
+      "Type": "gobinary",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2023-45283",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@1.21.3"
+          },
+          "InstalledVersion": "1.21.3",
+          "FixedVersion": "1.21.5",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-45283",
+          "DataSource": {
+            "ID": "govulndb",
+            "Name": "The Go Vulnerability Database",
+            "URL": "https://pkg.go.dev/vuln/"
+          },
+          "Title": "path/filepath: insecure parsing of Windows paths",
+          "Description": "The filepath package does not recognize paths with a \\??\\ prefix as special on Windows.",
+          "Severity": "HIGH",
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+              "V3Score": 7.5
+            }
+          },
+          "References": [
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-45283",
+            "https://go.dev/issue/63713"
+          ],
+          "PublishedDate": "2023-11-09T17:15:00Z",
+          "LastModifiedDate": "2023-12-14T10:15:00Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-39326",
+          "PkgName": "stdlib",
+          "PkgIdentifier": {
+            "PURL": "pkg:golang/stdlib@1.21.3"
+          },
+          "InstalledVersion": "1.21.3",
+          "FixedVersion": "1.21.5",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2023-39326",
+          "Title": "net/http: limit chunked data overhead",
+          "Description": "A malicious HTTP sender can use chunk extensions to cause a receiver reading from a request or response body to read many more bytes from the network than are in the body.",
+          "Severity": "MEDIUM",
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+              "V3Score": 5.3
+            }
+          },
+          "References": [
+            "https://nvd.nist.gov/vuln/detail/CVE-2023-39326"
+          ],
+          "PublishedDate": "2023-12-06T17:15:00Z",
+          "LastModifiedDate": "2024-01-20T04:15:00Z"
+        }
+      ]
+    }
+  ]
+}

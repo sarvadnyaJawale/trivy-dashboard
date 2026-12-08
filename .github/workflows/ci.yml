@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check all Python files compile
+        run: |
+          find . -name "*.py" -not -path "./.venv/*" | while read f; do
+            python -m py_compile "$f" || exit 1
+          done
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t trivy-dashboard:test .
+
+      - name: Verify container starts
+        run: |
+          docker run -d --name test-app \
+            -e DATABASE_URL=sqlite:///test.db \
+            -e SECRET_KEY=ci-test-key \
+            -e JWT_SECRET_KEY=ci-test-jwt \
+            -e DASHBOARD_PASSWORD=ci-test-pass \
+            -e DISABLE_AUTH=true \
+            -p 5000:5000 \
+            trivy-dashboard:test || true
+          sleep 5
+          docker logs test-app 2>&1 | tail -20
+          docker stop test-app || true

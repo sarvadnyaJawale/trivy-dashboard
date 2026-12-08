@@ -1,0 +1,395 @@
+
+                <!-- ═══ CS DASHBOARD SUB-TAB ═══ -->
+                <div id="cs-dashboard-sub" class="container-sec-sub-pane active">
+
+                    <!-- Executive Vulnerability Dashboard -->
+                    <div class="content-card mb-3" id="cs-exec-dashboard-section">
+                        <div class="content-card-header">
+                            <h3 class="content-card-title">
+                                <i class="fas fa-shield-virus"></i> Executive Vulnerability Dashboard
+                            </h3>
+                            <div>
+                                <button class="btn btn-sm btn-outline-success me-1" onclick="downloadFilteredSummary(csGetExecFilterParams)">
+                                    <i class="fas fa-file-excel"></i> Download Summary
+                                </button>
+                                <button class="btn btn-sm btn-outline-info me-1" onclick="exportFindings({endpoint:'/findings',params:csGetExecFilterParams(),columns:EXPORT_COLUMNS.cloud,title:'Trivy Findings Export',filename:'trivy-findings',totalCount:document.getElementById('cs-exec-total')?.textContent})">
+                                    <i class="fas fa-file-export"></i> Export
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary me-1" onclick="csResetExecFilters()">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                                <button class="btn btn-sm btn-primary" onclick="csLoadExecDashboard()">
+                                    <i class="fas fa-sync-alt"></i> Apply
+                                </button>
+                            </div>
+                        </div>
+                        <div class="content-card-body pb-2">
+                        <div id="cs-exec-filters"></div>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <label class="form-label mb-0 text-nowrap" style="font-size:0.78rem;">Group By</label>
+                            <select id="cs-exec-group-by" class="form-select form-select-sm" style="max-width:160px;" onchange="csLoadExecDashboard()">
+                                <option value="team" selected>Team</option>
+                                <option value="service">Service</option>
+                                <option value="environment">Environment</option>
+                                <option value="build_number">Build #</option>
+                                <option value="image">Image</option>
+                                <option value="branch">Branch</option>
+                                <option value="check">CVE</option>
+                                <option value="severity">Severity</option>
+                                <option value="status">Status</option>
+                            </select>
+                        </div>
+                        </div><!-- /content-card-body -->
+                    </div><!-- /content-card exec filter container -->
+
+                    <!-- KPI Badges -->
+                    <div class="d-flex flex-wrap gap-2 mt-3 mb-3" id="cs-exec-kpi-badges">
+                        <span class="badge bg-secondary" style="font-size:12px;">Loading...</span>
+                    </div>
+
+                    <!-- Threat Intelligence KPIs -->
+                    <div id="cs-threat-intel-kpi" class="d-none mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fas fa-satellite-dish text-accent" style="font-size: 0.9rem;"></i>
+                            <span class="fw-semibold" style="font-size: 0.8rem; letter-spacing: 0.5px; text-transform: uppercase; color: var(--text-secondary);">Threat Intelligence</span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="ti-kpi-badge" id="cs-ti-kev">
+                                <div class="ti-kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                                <div class="ti-kpi-body">
+                                    <div class="ti-kpi-val" id="cs-ti-kev-val">&mdash;</div>
+                                    <div class="ti-kpi-label">KEV Listed</div>
+                                </div>
+                            </div>
+                            <div class="ti-kpi-badge" id="cs-ti-epss-high">
+                                <div class="ti-kpi-icon"><i class="fas fa-crosshairs"></i></div>
+                                <div class="ti-kpi-body">
+                                    <div class="ti-kpi-val" id="cs-ti-epss-high-val">&mdash;</div>
+                                    <div class="ti-kpi-label">EPSS &ge; 50%</div>
+                                </div>
+                            </div>
+                            <div class="ti-kpi-badge" id="cs-ti-ransomware">
+                                <div class="ti-kpi-icon"><i class="fas fa-skull-crossbones"></i></div>
+                                <div class="ti-kpi-body">
+                                    <div class="ti-kpi-val" id="cs-ti-ransomware-val">&mdash;</div>
+                                    <div class="ti-kpi-label">Ransomware</div>
+                                </div>
+                            </div>
+                            <div class="ti-kpi-badge" id="cs-ti-avg-epss">
+                                <div class="ti-kpi-icon"><i class="fas fa-chart-line"></i></div>
+                                <div class="ti-kpi-body">
+                                    <div class="ti-kpi-val" id="cs-ti-avg-epss-val">&mdash;</div>
+                                    <div class="ti-kpi-label">Avg EPSS</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vulnerability Trend Over Time -->
+                    <div id="cs-exec-trend-wrap" class="content-card mb-3">
+                        <div class="content-card-header">
+                            <h3 class="content-card-title"><i class="fas fa-chart-area"></i> Vulnerability Trend Over Time</h3>
+                        </div>
+                        <div class="content-card-body">
+                            <div class="trend-kpi-strip" id="cs-exec-trend-kpi"></div>
+                            <div class="trend-chart-wrap" style="height:480px;"><canvas id="cs-exec-trend-chart"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- Most Vulnerable Builds -->
+                    <div class="content-card mt-4">
+                        <div class="content-card-header">
+                            <h3 class="content-card-title"><i class="fas fa-layer-group me-2"></i>Most Vulnerable Builds</h3>
+                        </div>
+                        <div class="content-card-body p-0">
+                            <table class="table table-sm table-hover mb-0" style="font-size:13px;">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Build #</th>
+                                        <th>Branch</th>
+                                        <th style="text-align:center;">Critical</th>
+                                        <th style="text-align:center;">High</th>
+                                        <th style="text-align:center;">Medium</th>
+                                        <th style="text-align:center;">Low</th>
+                                        <th style="text-align:center;">Total</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cs-top-builds-body">
+                                    <tr><td colspan="9" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Executive Findings Cards -->
+                    <div class="content-card mt-4">
+                        <div class="content-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h3 class="content-card-title mb-0">
+                                <i class="fas fa-list me-2"></i>Findings
+                                <span class="text-muted" style="font-size:13px;font-weight:400;" id="cs-exec-findings-count"></span>
+                            </h3>
+                            <div class="d-flex align-items-center gap-2" style="font-size:13px;">
+                                <select id="cs-exec-sort-select" class="form-select form-select-sm" style="width:auto;min-width:160px;" onchange="csOnExecSortChange()">
+                                    <option value="discovered_at:desc">Newest first</option>
+                                    <option value="discovered_at:asc">Oldest first</option>
+                                    <option value="severity:asc">Severity (high → low)</option>
+                                    <option value="severity:desc">Severity (low → high)</option>
+                                    <option value="epss_score:desc">EPSS Score (highest)</option>
+                                    <option value="epss_score:asc">EPSS Score (lowest)</option>
+                                </select>
+                                <select id="cs-exec-per-page" class="form-select form-select-sm" style="width:auto;min-width:80px;" onchange="csLoadExecFindings(1)">
+                                    <option value="12">12</option>
+                                    <option value="24" selected>24</option>
+                                    <option value="48">48</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="content-card-body">
+                            <div class="exec-findings-grid" id="cs-exec-findings-body">
+                                <div style="grid-column:1/-1;">
+                                    <div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</div>
+                                </div>
+                            </div>
+                            <div class="d-flex pagination-centered mt-3">
+                                <span class="text-muted" style="font-size:13px;" id="cs-exec-page-info"></span>
+                                <nav><ul class="pagination pagination-sm mb-0" id="cs-exec-pagination"></ul></nav>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Period Vulnerability Comparison -->
+                    <div class="content-card mb-3" id="cs-cmp-section">
+                        <div class="content-card-header">
+                            <h3 class="content-card-title">
+                                <i class="fas fa-exchange-alt"></i> Vulnerability Comparison
+                            </h3>
+                        </div>
+                        <div class="content-card-body">
+                            <div class="sprint-compare-controls">
+                                <div class="sprint-compare-select">
+                                    <label class="form-label mb-1">Service</label>
+                                    <select id="cs-cmp-service" class="form-select form-select-sm searchable-select">
+                                        <option value="">All Services</option>
+                                    </select>
+                                </div>
+                                <div class="sprint-compare-select">
+                                    <label class="form-label mb-1">Environment</label>
+                                    <select id="cs-cmp-env" class="form-select form-select-sm searchable-select">
+                                        <option value="">All Environments</option>
+                                    </select>
+                                </div>
+                                <div class="sprint-compare-select" id="cs-cmp-branch-wrap">
+                                    <label class="form-label mb-1">Branch</label>
+                                    <select id="cs-cmp-branch" class="form-select form-select-sm searchable-select">
+                                        <option value="">All Branches</option>
+                                    </select>
+                                </div>
+                                <div class="sprint-compare-select">
+                                    <label class="form-label mb-1">Build Type</label>
+                                    <select id="cs-cmp-build-type" class="form-select form-select-sm">
+                                        <option value="">All Types</option>
+                                        <option value="core">Core Service</option>
+                                        <option value="proxy">Proxy</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="sprint-compare-controls mt-2">
+                                <div class="sprint-compare-select" style="flex:1.2">
+                                    <label class="form-label mb-1">Period A (Baseline)</label>
+                                    <input id="cs-cmp-date-a" class="form-control form-control-sm" style="font-size:12px;" placeholder="Select date range..." readonly>
+                                </div>
+                                <div class="sprint-compare-select" style="flex:1.2">
+                                    <label class="form-label mb-1">Period B (Current)</label>
+                                    <input id="cs-cmp-date-b" class="form-control form-control-sm" style="font-size:12px;" placeholder="Select date range..." readonly>
+                                </div>
+                                <div class="sprint-compare-select" style="align-self:end">
+                                    <button class="btn btn-sm btn-primary" onclick="csRunPeriodCompare()">
+                                        <i class="fas fa-balance-scale me-1"></i>Compare
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="cs-cmp-body" class="mt-3" style="display:none">
+                                <div id="cs-cmp-kpi-row" class="sprint-kpi-row"></div>
+                                <div class="mt-3" style="max-height:320px">
+                                    <canvas id="cs-cmp-chart"></canvas>
+                                </div>
+                            </div>
+                            <div id="cs-cmp-no-data" class="text-center py-4" style="color:var(--text-muted)">
+                                <i class="fas fa-chart-bar fa-2x mb-2 d-block" style="opacity:0.3"></i>
+                                Select filters and date ranges, then click Compare
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /cs-dashboard-sub -->
+
+
+                <!-- ═══ CS FINDINGS SUB-TAB ═══ -->
+                <div id="cs-findings-sub" class="container-sec-sub-pane">
+
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Container Vulnerability Findings</h1>
+                            <p class="page-subtitle">All CVEs detected by Trivy across container images — filter by team, image, severity, and status</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="findings-quick-stats">
+                        <div class="fqs-card fqs-total"><div class="fqs-value" id="cs-find-total-open">&mdash;</div><div class="fqs-label">Open</div></div>
+                        <div class="fqs-card fqs-critical"><div class="fqs-value" id="cs-find-critical">&mdash;</div><div class="fqs-label">Critical</div></div>
+                        <div class="fqs-card fqs-high"><div class="fqs-value" id="cs-find-high">&mdash;</div><div class="fqs-label">High</div></div>
+                        <div class="fqs-card fqs-medium"><div class="fqs-value" id="cs-find-medium">&mdash;</div><div class="fqs-label">Medium</div></div>
+                        <div class="fqs-card fqs-low"><div class="fqs-value" id="cs-find-low">&mdash;</div><div class="fqs-label">Low</div></div>
+                    </div>
+
+                    <!-- Filters Card -->
+                    <div class="content-card mb-3">
+                        <div class="content-card-header">
+                            <h3 class="content-card-title"><i class="fas fa-filter"></i> Filters</h3>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-success" onclick="exportFindings({endpoint:'/findings',params:_csGetFindingsParams(),columns:EXPORT_COLUMNS.cloud,title:'Trivy Findings Export',filename:'container-findings',totalCount:document.getElementById('cs-find-count')?.textContent})" title="Export findings"><i class="fas fa-file-export me-1"></i> Export</button>
+                            </div>
+                        </div>
+                        <div class="content-card-body" style="padding:12px 16px;">
+                            <div id="cs-find-filters"></div>
+                        </div>
+                    </div>
+
+                    <!-- Results Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span>Findings</span>
+                            <span class="badge bg-dark" id="cs-find-count">0</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center gap-1">
+                                <label style="font-size:12px;color:var(--gray-500);">Sort</label>
+                                <select id="cs-find-sort" class="form-select form-select-sm" style="width:auto;font-size:12px;" onchange="csLoadFindings(1)">
+                                    <option value="discovered_at:desc">Newest first</option>
+                                    <option value="discovered_at:asc">Oldest first</option>
+                                    <option value="severity:desc">Severity (High-Low)</option>
+                                    <option value="severity:asc">Severity (Low-High)</option>
+                                    <option value="epss_score:desc">EPSS Score (Highest)</option>
+                                    <option value="epss_score:asc">EPSS Score (Lowest)</option>
+                                </select>
+                            </div>
+                            <div class="d-flex align-items-center gap-1">
+                                <label style="font-size:12px;color:var(--gray-500);">Per page</label>
+                                <select id="cs-find-per-page" class="form-select form-select-sm" style="width:auto;font-size:12px;" onchange="csLoadFindings(1)">
+                                    <option value="12">12</option>
+                                    <option value="24" selected>24</option>
+                                    <option value="48">48</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Findings Cards -->
+                    <div id="cs-find-body">
+                        <div class="text-center text-muted py-4">Select the Findings tab to load data</div>
+                    </div>
+                    <nav class="p-3 d-flex pagination-centered" style="margin-top:12px;">
+                        <span class="text-muted" style="font-size:12px;" id="cs-find-page-info"></span>
+                        <ul class="pagination pagination-sm mb-0" id="cs-find-pagination"></ul>
+                    </nav>
+
+                </div><!-- /cs-findings-sub -->
+
+
+                <!-- ═══ CS SUPPRESSIONS SUB-TAB ═══ -->
+                <div id="cs-suppressions-sub" class="container-sec-sub-pane">
+
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Container Security Suppressions</h1>
+                            <p class="page-subtitle">Vulnerabilities marked as suppressed or won't-fix</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn-action btn-action-secondary" onclick="csRefreshSuppressions()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="cs-supp-body">
+                        <div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i>Loading...</div>
+                    </div>
+                    <div id="cs-supp-pagination" class="d-flex justify-content-center align-items-center gap-3 py-2" style="font-size:13px;"></div>
+
+                </div><!-- /cs-suppressions-sub -->
+
+                <!-- ── History Sub-Tab ── -->
+                <div id="cs-history-sub" class="container-sec-sub-pane">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Trivy Ingestion History</h1>
+                            <p class="page-subtitle">Container scan history — last 7 days</p>
+                        </div>
+                        <div class="page-actions">
+                            <button class="btn-action btn-action-secondary" onclick="window._historyTabLoad_csHist && window._historyTabLoad_csHist(1)"><i class="fas fa-sync-alt"></i> Refresh</button>
+                        </div>
+                    </div>
+                    <div class="content-card mb-3">
+                        <div class="content-card-body p-3">
+                            <div class="history-filter-grid">
+                                <div class="exec-filter-item">
+                                    <label class="form-label mb-1">Check</label>
+                                    <select id="csHist-check" class="form-select form-select-sm searchable-select"><option value="">All Checks</option></select>
+                                </div>
+                                <div class="exec-filter-item">
+                                    <label class="form-label mb-1">Category</label>
+                                    <select id="csHist-category" class="form-select form-select-sm searchable-select"><option value="">All Categories</option></select>
+                                </div>
+                                <div class="exec-filter-item">
+                                    <label class="form-label mb-1">Owner</label>
+                                    <select id="csHist-owner" class="form-select form-select-sm searchable-select"><option value="">All</option></select>
+                                </div>
+                                <div class="exec-filter-item">
+                                    <label class="form-label mb-1">Timeline</label>
+                                    <div class="d-flex align-items-center gap-1 flex-wrap">
+                                        <input id="csHist-daterange" class="form-control form-control-sm" style="width:180px;font-size:12px;" placeholder="Custom range..." readonly>
+                                        <div id="csHist-period-presets" class="btn-group btn-group-sm me-1">
+                                            <button type="button" class="btn btn-outline-secondary btn-xs active" data-days="7">7d</button>
+                                            <button type="button" class="btn btn-outline-secondary btn-xs" data-days="30">30d</button>
+                                            <button type="button" class="btn btn-outline-secondary btn-xs" data-days="90">90d</button>
+                                            <button type="button" class="btn btn-outline-secondary btn-xs" data-days="">All</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="exec-filter-item">
+                                    <label class="form-label mb-1">&nbsp;</label>
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="window._csHistCtrl && window._csHistCtrl.resetFilters()"><i class="fas fa-undo"></i> Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <div class="content-card-body p-0">
+                            <table class="table table-sm table-hover mb-0" style="font-size:13px;">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Service</th>
+                                        <th>Build #</th>
+                                        <th>Image</th>
+                                        <th>Branch</th>
+                                        <th>Commit</th>
+                                        <th>Author</th>
+                                        <th>Triggered By</th>
+                                        <th style="text-align:center;">Findings</th>
+                                        <th style="text-align:center;">Total CVEs</th>
+                                        <th>Duration</th>
+                                        <th>Ingested At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cs-history-body">
+                                    <tr><td colspan="12" class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin me-2"></i> Loading&hellip;</td></tr>
+                                </tbody>
+                            </table>
+                            <nav class="mt-3"><ul class="pagination pagination-sm justify-content-center mb-0" id="csHist-pagination"></ul></nav>
+                        </div>
+                    </div>
+                </div><!-- /cs-history-sub -->
