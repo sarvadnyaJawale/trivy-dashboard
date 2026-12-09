@@ -23,11 +23,15 @@ class Config:
     SEND_FILE_MAX_AGE_DEFAULT = int(os.environ.get('STATIC_CACHE_MAX_AGE', '31536000'))
     BUILD_VERSION = os.environ.get('BUILD_VERSION', str(int(time.time())))
 
-    # Database — default to PostgreSQL for production use
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
+    # Database — normalize driver so both postgresql:// and
+    # postgresql+psycopg2:// work (psycopg2-binary is the installed driver).
+    _raw_db_url = os.environ.get(
         'DATABASE_URL',
-        'postgresql://trivy:trivy@localhost:5432/trivy_dashboard',
+        'postgresql+psycopg2://trivy:trivy@localhost:5432/trivy_dashboard',
     )
+    if _raw_db_url.startswith('postgresql://'):
+        _raw_db_url = _raw_db_url.replace('postgresql://', 'postgresql+psycopg2://', 1)
+    SQLALCHEMY_DATABASE_URI = _raw_db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {}  # Overridden for PostgreSQL in init_app
 
