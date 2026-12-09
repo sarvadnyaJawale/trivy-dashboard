@@ -18,7 +18,7 @@ A self-hosted, open-source dashboard for [Trivy](https://github.com/aquasecurity
 ## Quick Start
 
 ```bash
-git clone https://github.com/sarvadnyaJawle/trivy-dashboard.git
+git clone https://github.com/sarvadnyaJawale/trivy-dashboard.git
 cd trivy-dashboard
 cp .env.example .env
 # Edit .env — change SECRET_KEY, JWT_SECRET_KEY, and DASHBOARD_PASSWORD
