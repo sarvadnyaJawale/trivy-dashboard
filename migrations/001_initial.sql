@@ -276,8 +276,8 @@ CREATE INDEX ix_supp_resource_id ON suppressions (resource_id);
 CREATE INDEX ix_supp_is_active ON suppressions (is_active);
 CREATE INDEX ix_supp_check_resource ON suppressions (check_definition_id, resource_id);
 CREATE INDEX ix_supp_active_expiry ON suppressions (is_active, expires_at);
-CREATE INDEX ix_supp_active_not_expired ON suppressions (check_definition_id, resource_id)
-    WHERE is_active = TRUE AND (expires_at IS NULL OR expires_at > NOW());
+CREATE INDEX ix_supp_active ON suppressions (check_definition_id, resource_id)
+    WHERE is_active = TRUE;
 
 -- ═══════════════════════════════════════════════════════════════════════════
 -- Layer 6: Audit (append-only)
